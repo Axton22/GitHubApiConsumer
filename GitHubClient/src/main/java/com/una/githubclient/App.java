@@ -18,7 +18,7 @@ public class App extends Application {
     @Override
     public void start(Stage stage) throws IOException {
         // Aquí ponemos la ruta completa al FXML dentro de resources
-        scene = new Scene(loadFXML("/com/una/githubclient/fxml/DataInterface"), 727, 579);
+        scene = new Scene(loadFXML("/com/una/githubclient/fxml/DataInterface"), 780, 580);
         stage.setScene(scene);
         stage.show();
     }

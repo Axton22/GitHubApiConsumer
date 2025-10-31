@@ -57,12 +57,12 @@ public class ApiManage {
             JSONObject  jsonObject = new JSONObject(response.toString());
             
             //Obtenemos un dato específico por su cabecera
-            userModel.setName(jsonObject.getString("name"));
-            userModel.setBio(jsonObject.getString("bio"));
+            userModel.setName(jsonObject.optString("name", "Sin nombre"));
+            userModel.setBio(jsonObject.optString("bio", "Sin bio"));
             userModel.setFollowers(jsonObject.getInt("followers"));
             userModel.setFollowing(jsonObject.getInt("following"));
-            userModel.setLocation(jsonObject.getString("location"));
-            userModel.setBlog(jsonObject.getString("blog"));
+            userModel.setLocation(jsonObject.optString("location", "Sin ubicación"));
+            userModel.setBlog(jsonObject.optString("blog", "Sin blog"));
             userModel.setCreatedAt(jsonObject.getString("created_at"));
             
             nombreUsuario.setText(userModel.getName());
@@ -86,12 +86,9 @@ public class ApiManage {
         }
     }
     
-    public ArrayList<String> showRepositoriesData(TextField buscarTxt, TableView repoTv, TableView lenguageTv) {
+    public void showRepositoriesData(TextField buscarTxt, TableView repoTv) {
          
     repoTv.getItems().clear();
-    lenguageTv.getItems().clear();
-    
-    ArrayList<String> repoNames = new ArrayList<>();
     
     try {
         URL url = new URL("https://api.github.com/users/" + buscarTxt.getText() + "/repos"); 
@@ -120,17 +117,10 @@ public class ApiManage {
             repoModel.setStarCount(repoJson.getInt("stargazers_count"));
             repoModel.setForkCount(repoJson.getInt("forks_count"));
             repoModel.setUpdatedAt(repoJson.getString("updated_at"));
+            repoModel.setLenguage(repoJson.optString("language", "No especificado"));
             
             repoTv.getItems().add(repoModel);
-
-            LenguageModel lenguageModel = new LenguageModel();
-            lenguageModel.setLenguage(repoJson.optString("language", "No especificado"));
-            lenguageTv.getItems().add(lenguageModel);
-            
-            repoNames.add(repoJson.getString("name"));
         }
-
-        showReposLenguagePercent(lenguageTv, buscarTxt, repoNames);
 
     } catch (Exception e) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
@@ -138,72 +128,5 @@ public class ApiManage {
         alert.setContentText("Digite el nombre del usuario correctamente");
         alert.show();
     }
-    
-    return repoNames;
     }
-    
-    public void showReposLenguagePercent(TableView lenguajesTv, TextField buscarTxt, ArrayList<String> repoNames) {
-
-    lenguajesTv.getItems().clear();
-
-    try {
-        String user = buscarTxt.getText();
-
-        // Mapa para acumular bytes de todos los lenguajes de TODOS los repos
-        Map<String, Double> languageBytes = new HashMap<>();
-
-        // Recorrer repos
-        for (String repo : repoNames) {
-
-            URL url = new URL("https://api.github.com/repos/" + user + "/" + repo + "/languages");
-            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-            conn.setRequestMethod("GET");
-
-            BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
-            StringBuilder response = new StringBuilder();
-            String line;
-
-            while ((line = reader.readLine()) != null) {
-                response.append(line);
-            }
-            reader.close();
-
-            JSONObject json = new JSONObject(response.toString());
-
-            Iterator<String> keys = json.keys();
-            while (keys.hasNext()) {
-                String lang = keys.next();
-                double bytes = json.getDouble(lang);
-
-                languageBytes.put(lang, languageBytes.getOrDefault(lang, 0.0) + bytes);
-            }
-        }
-
-        // Sumar todos los bytes de todos los lenguajes
-        double totalBytes = 0;
-        for (double b : languageBytes.values()) {
-            totalBytes += b;
-        }
-
-        // Calcular porcentajes y llenar la tabla
-        for (String lang : languageBytes.keySet()) {
-            double bytes = languageBytes.get(lang);
-            double percent = (bytes / totalBytes) * 100;
-
-            LenguageModel model = new LenguageModel();
-            model.setLenguage(lang);
-            model.setPercent(String.format("%.2f%%", percent));
-
-            lenguajesTv.getItems().add(model);
-        }
-
-    } catch (Exception e) {
-        e.printStackTrace();
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setHeaderText("Error");
-        alert.setContentText("No se pudieron obtener los lenguajes.");
-        alert.show();
-    }
-    }
-
 }

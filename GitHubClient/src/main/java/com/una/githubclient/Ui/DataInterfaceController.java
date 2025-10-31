@@ -84,14 +84,8 @@ public class DataInterfaceController implements Initializable {
         estrellasColumna.setCellValueFactory(new PropertyValueFactory<>("starCount"));   // Asumiendo que el getter es getStarCount()
         forksColumna.setCellValueFactory(new PropertyValueFactory<>("forkCount"));   // Asumiendo que el getter es getForkCount()
         ultActuColumna.setCellValueFactory(new PropertyValueFactory<>("updatedAt"));
-        }
-        
-        if (LenguajesTv != null) {
-            LenguajeCol.setCellValueFactory(new PropertyValueFactory<>("lenguage"));
-            PorcentajeCol.setCellValueFactory(new PropertyValueFactory<>("percent"));
-        }
-        
-        
+        LenguajeCol.setCellValueFactory(new PropertyValueFactory<>("lenguage"));
+        }        
     }    
 
     @FXML
@@ -99,7 +93,7 @@ public class DataInterfaceController implements Initializable {
         ApiManage apiManage = new ApiManage();
         
         apiManage.showGitHubDataUser(BuscarTxt, NombreTxt, BioTxt, SeguidoresTxt, SeguidosTxt, UbicacionTxt, BlogTxt, fechaTxt, avatarImg);
-        apiManage.showRepositoriesData(BuscarTxt, RepoTv, LenguajesTv);
+        apiManage.showRepositoriesData(BuscarTxt, RepoTv);
     }
     
 }
